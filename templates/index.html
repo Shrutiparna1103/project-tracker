@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Project Progress Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body style="font-family: Arial; margin: 20px;">
+
+  <h2>🚀 Project Progress Dashboard</h2>
+  <h3>Overall Completion: {{ percent }}%</h3>
+
+  <!-- Progress Bar -->
+  <div style="background:#ccc; border-radius:5px; width:50%; height:25px;">
+    <div style="background:#27ae60; width:{{ percent }}%; height:25px; border-radius:5px;"></div>
+  </div>
+
+  <!-- Download Report -->
+  <p>
+    <a href="/report" target="_blank" style="background:#2c3e50; color:white; padding:8px 12px; border-radius:6px; text-decoration:none;">
+      📄 Download PDF Report
+    </a>
+  </p>
+
+  <!-- Checklist -->
+  <h3>Milestones</h3>
+  <ul>
+    {% for task, done in progress.items() %}
+      <li>{{ "✅" if done else "⏳" }} {{ task }}</li>
+    {% endfor %}
+  </ul>
+
+  <!-- Charts -->
+  <div>
+    <canvas id="progressChart" width="300" height="300"></canvas>
+    <canvas id="timelineChart" width="500" height="300"></canvas>
+    <canvas id="teamChart" width="500" height="300"></canvas>
+  </div>
+
+  <script>
+    // Pie Chart
+    new Chart(document.getElementById('progressChart'), {
+      type: 'pie',
+      data: {
+        labels: ['Completed', 'Pending'],
+        datasets: [{
+          data: [{{ progress.values()|select('equalto',True)|list|length }}, {{ progress|length - progress.values()|select('equalto',True)|list|length }}],
+          backgroundColor: ['#27ae60','#bdc3c7']
+        }]
+      }
+    });
+
+    // Timeline Chart
+    new Chart(document.getElementById('timelineChart'), {
+      type: 'bar',
+      data: {
+        labels: {{ weeks|tojson }},
+        datasets: [{
+          label: 'Commits per Week',
+          data: {{ commits_per_week|tojson }},
+          backgroundColor: '#3498db'
+        }]
+      }
+    });
+
+    // Team Contribution
+    new Chart(document.getElementById('teamChart'), {
+      type: 'bar',
+      data: {
+        labels: {{ authors|tojson }},
+        datasets: [{
+          label: 'Commits per Member',
+          data: {{ commits_by_author|tojson }},
+          backgroundColor: '#8e44ad'
+        }]
+      }
+    });
+  </script>
+</body>
+</html>
